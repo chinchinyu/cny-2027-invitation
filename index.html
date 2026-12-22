@@ -382,62 +382,10 @@
       background: linear-gradient(180deg, #c42930 0%, #a01b22 100%);
     }
 
-    .btn-copy {
-      background: #fffdf8;
-      color: #8f181f;
-      border: 2px solid #9e1c24;
-      box-shadow: 0 3px 10px rgba(112, 37, 25, 0.08);
-    }
-
-    .btn-copy:hover {
-      background: #fdf4e7;
-    }
-
-    .btn-copy.copied {
-      background: #1f6b45;
-      color: #ffffff;
-      border-color: #185737;
-    }
-
     .btn-icon {
       width: 20px;
       height: 20px;
       flex-shrink: 0;
-    }
-
-    /* Floating Top Feedback Toast */
-    .copy-toast {
-      position: fixed;
-      top: 14px;
-      left: 14px;
-      right: 14px;
-      margin: 0 auto;
-      max-width: 412px;
-      transform: translateY(-16px);
-      background: #1d5c3b;
-      color: #ffffff;
-      padding: 12px 18px;
-      border-radius: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      box-shadow: 0 10px 26px rgba(16, 48, 30, 0.34);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 50;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-    }
-
-    .copy-toast svg {
-      flex-shrink: 0;
-    }
-
-    .copy-toast.show {
-      opacity: 1;
-      transform: translateY(0);
     }
   </style>
 </head>
@@ -569,109 +517,9 @@
             </svg>
             <span>開啟 Google 地圖導航</span>
           </a>
-
-          <button id="btn-copy-info" type="button" class="action-btn btn-copy">
-            <svg id="copy-icon-default" class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-            </svg>
-            <svg id="copy-icon-done" class="btn-icon" style="display:none;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-            <span id="copy-btn-text">複製聚餐資訊</span>
-          </button>
         </div>
       </div>
     </main>
   </div>
-
-  <!-- Top Toast Confirmation -->
-  <div id="copy-toast" class="copy-toast" role="status" aria-live="polite">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-    <span>已複製聚餐資訊，可直接貼到 LINE！</span>
-  </div>
-
-  <script>
-    (function () {
-      const btnCopy = document.getElementById('btn-copy-info');
-      const copyBtnText = document.getElementById('copy-btn-text');
-      const copyIconDefault = document.getElementById('copy-icon-default');
-      const copyIconDone = document.getElementById('copy-icon-done');
-      const copyToast = document.getElementById('copy-toast');
-
-      const mapUrl =
-        'https://www.google.com/maps/search/?api=1&query=%E9%99%B6%E8%8E%8A%E5%AE%A2%E5%AE%B6%E7%BE%8E%E9%A3%9F%E9%A4%90%E5%BB%B3+%E5%8F%B0%E4%B8%AD%E5%B8%82%E5%8C%97%E5%B1%AF%E5%8D%80%E6%9D%B1%E5%B1%B1%E8%B7%AF%E4%B8%80%E6%AE%B5377-16%E8%99%9F';
-
-      const shareText = [
-        '🧧 2027 新春家族團圓聚餐 🧧',
-        '好久不見！誠摯邀請全家人，過年一起吃頓熱鬧團圓飯',
-        '',
-        '📅 日期：大年初二 2027/2/7（日）',
-        '🕚 時間：上午 11:00',
-        '🍽️ 餐廳：陶莊客家美食餐廳',
-        '📍 地址：台中市北屯區東山路一段377-16號',
-        '📞 電話：04-2439-1819',
-        '🅿️ 貼心提醒：餐廳附設免費專屬停車場，初二車潮較多建議提早抵達。',
-        '',
-        '🗺️ Google 地圖導航：',
-        mapUrl,
-        '',
-        '敬邀人：小魚兒'
-      ].join('\n');
-
-      function fallbackCopy(text) {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.top = '-9999px';
-        textarea.style.left = '-9999px';
-        document.body.appendChild(textarea);
-        textarea.focus();
-        textarea.select();
-        let success = false;
-        try {
-          success = document.execCommand('copy');
-        } catch (e) {
-          success = false;
-        }
-        document.body.removeChild(textarea);
-        return success;
-      }
-
-      let toastTimer = null;
-
-      function showCopiedFeedback() {
-        btnCopy.classList.add('copied');
-        copyIconDefault.style.display = 'none';
-        copyIconDone.style.display = 'block';
-        copyBtnText.textContent = '已複製聚餐資訊！';
-        copyToast.classList.add('show');
-
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          btnCopy.classList.remove('copied');
-          copyIconDefault.style.display = 'block';
-          copyIconDone.style.display = 'none';
-          copyBtnText.textContent = '複製聚餐資訊';
-          copyToast.classList.remove('show');
-        }, 3200);
-      }
-
-      btnCopy.addEventListener('click', function () {
-        if (navigator.clipboard && window.isSecureContext) {
-          navigator.clipboard.writeText(shareText).then(
-            function () { showCopiedFeedback(); },
-            function () { fallbackCopy(shareText); showCopiedFeedback(); }
-          );
-        } else {
-          fallbackCopy(shareText);
-          showCopiedFeedback();
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
